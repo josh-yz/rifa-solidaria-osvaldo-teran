@@ -1,6 +1,6 @@
 'use strict';
 const PRICE = 2000;
-const PHONE = '56927678167';
+const PHONE = '56944860633';
 const quantity = document.getElementById('quantity');
 const minus = document.getElementById('quantity-minus');
 const plus = document.getElementById('quantity-plus');
@@ -52,7 +52,7 @@ async function shareRaffle() {
    await navigator.clipboard.writeText(`${text}\n${url}`);
    status.textContent = 'Enlace copiado. ¡Gracias por compartir!';
   } else {
-   const shareUrl = `https://wa.me/?text=${encodeURIComponent(text + (/^https?:$/.test(location.protocol) ? '\n' + url : '\nContacto: +56 9 2767 8167'))}`;
+   const shareUrl = `https://wa.me/?text=${encodeURIComponent(text + (/^https?:$/.test(location.protocol) ? '\n' + url : '\nContacto: +56 9 4486 0633'))}`;
    window.open(shareUrl, '_blank', 'noopener,noreferrer');
    status.textContent = 'Comparte el mensaje desde WhatsApp.';
   }
