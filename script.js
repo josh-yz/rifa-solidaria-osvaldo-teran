@@ -15,6 +15,7 @@ function updateQuantity() {
  minus.disabled = !valid || number <= 1;
  plus.disabled = !valid || number >= 1000;
  document.getElementById('quantity-plural').textContent = number === 1 ? '' : 's';
+ document.getElementById('ticket-count').textContent = valid ? `${new Intl.NumberFormat('es-CL').format(number)} ${number === 1 ? 'número' : 'números'}` : '—';
  quantity.setCustomValidity(valid ? '' : 'Ingresa una cantidad entera entre 1 y 1.000.');
  if (valid) error.textContent = '';
  document.querySelectorAll('.quick-picks button').forEach(b => b.setAttribute('aria-pressed', String(valid && Number(b.dataset.qty) === number)));
@@ -100,3 +101,103 @@ if ('IntersectionObserver' in window) {
 } else {
  revealItems.forEach(item => item.classList.add('in'));
 }
+
+// Portada: carrusel de premios con barrido de color
+(function heroCarousel() {
+ const scene = document.getElementById('hero-scene');
+ const slides = [...scene.querySelectorAll('.slide')];
+ const tabs = [...scene.querySelectorAll('.prize-rail button:not(.rail-toggle)')];
+ const toggle = document.getElementById('rail-toggle');
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ // [tiempo, cobertura]: inicio lento, centro rápido, final suave
+ const COVER = [[0, 0], [.2, .022], [.34, .07], [.485, .158], [.546, .246], [.583, .55], [.62, .825], [.69, .9], [.85, .956], [1, 1]];
+ let current = 0, busy = false, paused = reduced.matches, hover = false, visible = true, lastAction = 0;
+
+ function setPaused(value) {
+  paused = value;
+  toggle.classList.toggle('is-paused', paused);
+  toggle.setAttribute('aria-label', paused ? 'Reproducir los premios' : 'Pausar los premios');
+ }
+ function go(target, dir) {
+  if (busy || target === current) return;
+  const from = slides[current], to = slides[target];
+  busy = true;
+  tabs.forEach((tab, i) => i === target ? tab.setAttribute('aria-current', 'true') : tab.removeAttribute('aria-current'));
+  document.getElementById('prize-count').textContent = 'Premio 0' + (target + 1);
+  document.getElementById('prize-name').textContent = to.dataset.name;
+  document.getElementById('prize-detail').textContent = to.dataset.detail;
+  const finish = () => {
+   from.classList.remove('is-active'); from.setAttribute('aria-hidden', 'true');
+   to.classList.remove('is-next'); to.classList.add('is-active'); to.removeAttribute('aria-hidden');
+   current = target; busy = false;
+  };
+  if (reduced.matches || !from.animate) return finish();
+  to.classList.add('is-next');
+  const width = scene.clientWidth, timing = {duration: 970, easing: 'linear'};
+  const clip = c => dir > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)`;
+  const wipe = from.animate(COVER.map(([offset, c]) => ({offset, clipPath: clip(c), easing: 'ease-in-out'})), timing);
+  from.querySelectorAll('.slide-word, .slide-product').forEach(el => el.animate(COVER.map(([offset, c]) => ({offset, transform: `translateX(${-dir * c * .14 * width}px)`})), timing));
+  [['.slide-word', .4], ['.slide-product', .6]].forEach(([selector, factor]) => to.querySelector(selector).animate(
+   [{transform: `translateX(${dir * factor * width}px)`}, {transform: 'none'}], {duration: 560, delay: 440, fill: 'backwards', easing: 'cubic-bezier(.22,1,.36,1)'}));
+  wipe.onfinish = finish;
+  wipe.oncancel = finish;
+ }
+ const step = dir => go((current + dir + slides.length) % slides.length, dir);
+ const acted = () => { lastAction = Date.now(); };
+
+ tabs.forEach((tab, i) => tab.addEventListener('click', () => { acted(); go(i, i > current ? 1 : -1); }));
+ toggle.addEventListener('click', () => setPaused(!paused));
+ scene.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { acted(); step(event.key === 'ArrowRight' ? 1 : -1); }
+ });
+ let start = null;
+ scene.addEventListener('pointerdown', event => { start = event.target.closest('a, button') ? null : [event.clientX, event.clientY]; });
+ window.addEventListener('pointerup', event => {
+  if (!start) return;
+  const dx = event.clientX - start[0], dy = event.clientY - start[1];
+  start = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { acted(); step(dx < 0 ? 1 : -1); }
+ });
+ window.addEventListener('pointercancel', () => { start = null; });
+ const ui = scene.querySelector('.prize-rail');
+ ui.addEventListener('pointerenter', event => { hover = event.pointerType === 'mouse'; });
+ ui.addEventListener('pointerleave', () => { hover = false; });
+ if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, {threshold: .3}).observe(scene);
+ setInterval(() => {
+  if (!paused && !hover && visible && !document.hidden && !ui.contains(document.activeElement) && Date.now() - lastAction > 6000) step(1);
+ }, 3800);
+ setPaused(paused);
+ // Entrada
+ if (!reduced.matches && slides[0].animate) {
+  [['.slide-word', 260], ['.slide-product', 120]].forEach(([selector, x]) => slides[0].querySelector(selector).animate([{transform: `translateX(${x}px)`}, {transform: 'none'}], {duration: 900, easing: 'cubic-bezier(.22,.8,.3,1)'}));
+ }
+})();
+
+// La causa: la frase se ilumina palabra por palabra al bajar
+(function causeWords() {
+ const box = document.getElementById('cause-words');
+ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = [];
+ while (walker.nextNode()) nodes.push(walker.currentNode);
+ nodes.forEach(node => {
+  const parts = document.createDocumentFragment();
+  node.textContent.split(/(\s+)/).forEach(text => {
+   if (!text.trim()) return parts.append(text);
+   const span = document.createElement('span');
+   span.className = 'w'; span.textContent = text; parts.append(span);
+  });
+  node.replaceWith(parts);
+ });
+ const words = [...box.querySelectorAll('.w')];
+ let queued = false;
+ function paint() {
+  queued = false;
+  const rect = box.getBoundingClientRect(), vh = window.innerHeight;
+  const progress = (vh * .85 - rect.top) / (rect.height + vh * .3);
+  words.forEach((word, i) => word.classList.toggle('lit', i / words.length < progress));
+ }
+ const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+ window.addEventListener('scroll', queue, {passive: true});
+ window.addEventListener('resize', queue);
+ paint();
+})();
