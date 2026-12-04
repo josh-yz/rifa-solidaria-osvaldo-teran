@@ -46,7 +46,7 @@ El formulario calcula el aporte y abre un mensaje de WhatsApp. No reserva númer
 
 La cifra 1.000 del formulario es el límite de una solicitud, no una declaración de cuántos números tiene la rifa. No se publica un total ni un contador de ventas porque esos datos no se han definido.
 
-El **6 de diciembre** se presenta como fecha de lanzamiento según el afiche, no como fecha de sorteo. Antes de difundir, confirma con la organización si debe cambiarse y cuáles serán las condiciones del sorteo.
+El **16 de diciembre** (antes 6 de diciembre) se presenta como fecha de lanzamiento según el afiche, no como fecha de sorteo. Antes de difundir, confirma con la organización si debe cambiarse y cuáles serán las condiciones del sorteo.
 
 ## Revisión local
 

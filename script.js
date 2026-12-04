@@ -80,10 +80,10 @@ document.querySelectorAll('[data-download]').forEach(link => link.addEventListen
  showToast(link.href.endsWith('.pdf') ? '📄 Descargando la rifa… ¡Gracias por ayudar a venderla!' : '🖼️ Descargando la imagen… ¡Compártela en tus grupos!');
 }));
 
-// Cuenta regresiva al lanzamiento (6 de diciembre)
+// Cuenta regresiva al lanzamiento (16 de diciembre, nueva fecha)
 (function countdown() {
  const el = document.getElementById('countdown');
- const launch = new Date(2026, 11, 6);
+ const launch = new Date(2026, 11, 16);
  const today = new Date(); today.setHours(0, 0, 0, 0);
  const days = Math.round((launch - today) / 86400000);
  if (days > 1) el.textContent = `lanzamiento · faltan ${days} días`;

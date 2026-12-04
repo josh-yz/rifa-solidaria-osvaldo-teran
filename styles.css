@@ -59,6 +59,15 @@ h3 { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
 /* ============ Header ============ */
 .announcement { padding: 9px 20px; background: var(--navy); color: #fff; text-align: center; font-size: 13px; letter-spacing: .3px; }
 .announcement span { color: var(--yellow); margin: 0 12px; }
+.announcement-alert { background: var(--red); font-size: 15px; font-weight: 600; }
+.announcement-alert b { color: var(--yellow); margin-right: 6px; animation: date-pulse 1.6s ease-in-out infinite; display: inline-block; }
+.announcement-alert strong { color: #fff; text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 3px; }
+.announcement-alert .old-date { color: #ffd9d5; margin: 0 0 0 6px; font-weight: 400; white-space: nowrap; }
+@keyframes date-pulse { 50% { transform: scale(1.08); } }
+.date-changed { position: relative; }
+.new-badge { display: inline-block; background: var(--red); color: #fff; font-style: normal; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; padding: 4px 10px; border-radius: 999px; margin-bottom: 4px; }
+.date-changed s { color: #ff9b92; }
+.date-changed span span { color: inherit; font-size: inherit; }
 .site-header { background: #fffdf7f2; border-bottom: 1px solid #f0eee5; position: sticky; top: 0; z-index: 40; backdrop-filter: blur(12px); }
 .nav-row { height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.05; color: var(--navy); }
@@ -307,6 +316,8 @@ footer { padding: 40px 0; background: var(--navy); color: #fff; }
   .container { width: calc(100% - 32px); }
   .announcement { font-size: 12px; line-height: 1.5; padding: 8px 16px; }
   .announcement span { margin: 0 6px; }
+  .announcement-alert { font-size: 13px; }
+  .announcement-alert .old-date { display: block; margin: 0; }
   .nav-row { height: 66px; gap: 10px; }
   .brand { font-size: 18px; }
   .brand small { font-size: 9px; letter-spacing: 1.1px; }
@@ -388,6 +399,7 @@ footer { padding: 40px 0; background: var(--navy); color: #fff; }
   footer { padding: 34px 0 110px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .announcement-alert b { animation: none; }
   html { scroll-behavior: auto; }
   *, *:before, *:after { transition: none !important; animation: none !important; }
   .js .reveal { opacity: 1; transform: none; }
