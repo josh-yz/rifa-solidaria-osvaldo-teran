@@ -88,7 +88,7 @@ document.querySelectorAll('[data-download]').forEach(link => link.addEventListen
  const days = Math.round((launch - today) / 86400000);
  if (days > 1) el.textContent = `lanzamiento · faltan ${days} días`;
  else if (days === 1) el.textContent = 'lanzamiento · ¡es mañana!';
- else if (days === 0) { el.textContent = '¡Hoy es el sorteo! · 20:00 hrs'; el.classList.add('is-live'); }
+ else if (days === 0) { el.textContent = '¡Hoy es el sorteo! · 21:00 hrs'; el.classList.add('is-live'); }
  else { el.textContent = 'sorteo realizado'; }
 })();
 
@@ -208,7 +208,8 @@ if ('IntersectionObserver' in window) {
  const section = document.getElementById('sorteo');
  if (!section) return;
  const CONFIG = 'https://previa-rifa-osvaldo-teran.vercel.app/config.json';
- let liveAt = Date.parse('2026-12-16T20:00:00-03:00');
+ let liveAt = Date.parse('2026-12-16T21:00:00-03:00');
+ let hhmm = '21:00';
  let ended = false;
  const LIVE_WINDOW = 3 * 3600000; // tras 3 h sin aviso, se da por terminado
  const $ = sel => document.querySelector(sel);
@@ -225,7 +226,7 @@ if ('IntersectionObserver' in window) {
   section.dataset.state = state;
   document.body.dataset.live = state;
   const t = {
-   countdown: ['Sorteo en vivo · Hoy', 'Hoy a las 20:00 se sortean <em>los 7 premios.</em>', 'Entrar a la sala de espera', 'Por Zoom · el link aparece ahí al comenzar', '<b>HOY 20:00 HRS</b> Sorteo en vivo por Zoom <span class="ann-cta">Entra a la sala de espera →</span>'],
+   countdown: ['Sorteo en vivo · Hoy', `Hoy a las ${hhmm} se sortean <em>los 7 premios.</em>`, 'Entrar a la sala de espera', 'Por Zoom · el link aparece ahí al comenzar', `<b>HOY ${hhmm} HRS</b> Sorteo en vivo por Zoom <span class="ann-cta">Entra a la sala de espera →</span>`],
    live: ['¡Comenzó el sorteo!', 'Estamos <em>en vivo.</em>', 'Entrar al sorteo en vivo', 'Por Zoom · conéctate ahora', '<b>EN VIVO AHORA</b> El sorteo ya comenzó <span class="ann-cta">Entrar al live →</span>'],
    ended: ['Sorteo finalizado', '¡Gracias por <em>ayudar a Osvaldo!</em>', 'Ver la página del sorteo', 'Gracias a cada persona que compró un número', '<b>SORTEO FINALIZADO</b> ¡Gracias por ayudar! <span class="ann-cta">Ver la página del sorteo →</span>']
   }[state];
@@ -236,7 +237,7 @@ if ('IntersectionObserver' in window) {
   const ann = $('[data-live-text]');
   if (ann) ann.innerHTML = '<i class="live-dot" aria-hidden="true"></i>' + t[4];
   const mob = $('.mobile-live');
-  if (mob) mob.lastChild.textContent = state === 'live' ? ' En vivo ahora' : state === 'ended' ? ' Ver sorteo' : ' Sorteo 20:00';
+  if (mob) mob.lastChild.textContent = state === 'live' ? ' En vivo ahora' : state === 'ended' ? ' Ver sorteo' : ` Sorteo ${hhmm}`;
  }
  function tick() {
   const left = liveAt - Date.now();
@@ -253,7 +254,15 @@ if ('IntersectionObserver' in window) {
    const res = await fetch(CONFIG + '?_=' + Date.now(), {cache: 'no-store'});
    const c = await res.json();
    const t = Date.parse(c.liveAt);
-   if (!Number.isNaN(t)) liveAt = t;
+   if (!Number.isNaN(t) && t !== liveAt) {
+    liveAt = t;
+    hhmm = new Intl.DateTimeFormat('es-CL', {hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Santiago'}).format(new Date(t));
+    section.dataset.state = ''; // fuerza a redibujar los textos con la nueva hora
+    const badge = document.querySelector('.new-badge');
+    if (badge) badge.textContent = `Hoy · ${hhmm} hrs`;
+    const cd = document.getElementById('countdown');
+    if (cd && cd.classList.contains('is-live')) cd.textContent = `¡Hoy es el sorteo! · ${hhmm} hrs`;
+   }
    ended = !!c.ended;
    tick();
   } catch (e) { /* sin conexión: se usa la hora fija */ }
