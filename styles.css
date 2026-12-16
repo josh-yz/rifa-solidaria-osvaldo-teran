@@ -441,7 +441,6 @@ footer { padding: 40px 0; background: var(--navy); color: #fff; }
 @keyframes flip-in { 0% { transform: rotateX(-80deg); filter: brightness(1.6); } 100% { transform: rotateX(0); } }
 .ticket-stub { position: relative; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 28px 28px 28px 32px; text-align: center; border-left: 3px dashed #102e7240; background: linear-gradient(180deg, #ffd42a, #ffc400); }
 .stub-label { font-size: 12px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
-.stub-number { font-family: var(--display); font-size: 34px; line-height: 1; letter-spacing: .02em; }
 .ticket-stub small { font-size: 12px; color: #102e72cc; font-weight: 700; }
 .button-live { background: var(--red); color: #fff; box-shadow: 0 8px 20px #d52b1e55; white-space: nowrap; }
 .button-live:hover { background: #b81f14; transform: translateY(-2px); }
@@ -466,7 +465,6 @@ footer { padding: 40px 0; background: var(--navy); color: #fff; }
   .announcement-live .ann-cta { display: block; margin: 2px 0 0; }
   .flip { min-width: 64px; font-size: 38px; line-height: 56px; }
   .flip-clock > b { font-size: 34px; line-height: 52px; }
-  .stub-number { display: none; }
   .mobile-live { display: inline-flex !important; }
   .mobile-bar > span { display: none; }
   .mobile-bar .button-small { flex: 1; padding: 12px 10px; white-space: nowrap; }
