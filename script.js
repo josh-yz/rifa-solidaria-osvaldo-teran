@@ -88,7 +88,8 @@ document.querySelectorAll('[data-download]').forEach(link => link.addEventListen
  const days = Math.round((launch - today) / 86400000);
  if (days > 1) el.textContent = `lanzamiento · faltan ${days} días`;
  else if (days === 1) el.textContent = 'lanzamiento · ¡es mañana!';
- else if (days === 0) { el.textContent = '¡Hoy es el lanzamiento!'; el.classList.add('is-live'); }
+ else if (days === 0) { el.textContent = '¡Hoy es el sorteo! · 20:00 hrs'; el.classList.add('is-live'); }
+ else { el.textContent = 'sorteo realizado'; }
 })();
 
 // Aparición suave de las secciones
@@ -200,4 +201,65 @@ if ('IntersectionObserver' in window) {
  window.addEventListener('scroll', queue, {passive: true});
  window.addEventListener('resize', queue);
  paint();
+})();
+
+// Sorteo en vivo: misma hora y estado que la sala de espera (config.json de la previa)
+(function liveDraw() {
+ const section = document.getElementById('sorteo');
+ if (!section) return;
+ const CONFIG = 'https://previa-rifa-osvaldo-teran.vercel.app/config.json';
+ let liveAt = Date.parse('2026-12-16T20:00:00-03:00');
+ let ended = false;
+ const LIVE_WINDOW = 3 * 3600000; // tras 3 h sin aviso, se da por terminado
+ const $ = sel => document.querySelector(sel);
+ const units = {h: $('[data-unit="h"]'), m: $('[data-unit="m"]'), s: $('[data-unit="s"]')};
+ const pad = n => String(n).padStart(2, '0');
+
+ function flip(el, value) {
+  if (el.textContent === value) return;
+  el.textContent = value;
+  el.classList.remove('is-flipping'); void el.offsetWidth; el.classList.add('is-flipping');
+ }
+ function setState(state) {
+  if (section.dataset.state === state) return;
+  section.dataset.state = state;
+  document.body.dataset.live = state;
+  const t = {
+   countdown: ['Sorteo en vivo · Hoy', 'Hoy a las 20:00 se sortean <em>los 7 premios.</em>', 'Entrar a la sala de espera', 'Por Zoom · el link aparece ahí al comenzar', '<b>HOY 20:00 HRS</b> Sorteo en vivo por Zoom <span class="ann-cta">Entra a la sala de espera →</span>'],
+   live: ['¡Comenzó el sorteo!', 'Estamos <em>en vivo.</em>', 'Entrar al sorteo en vivo', 'Por Zoom · conéctate ahora', '<b>EN VIVO AHORA</b> El sorteo ya comenzó <span class="ann-cta">Entrar al live →</span>'],
+   ended: ['Sorteo finalizado', '¡Gracias por <em>ayudar a Osvaldo!</em>', 'Ver la página del sorteo', 'Gracias a cada persona que compró un número', '<b>SORTEO FINALIZADO</b> ¡Gracias por ayudar! <span class="ann-cta">Ver la página del sorteo →</span>']
+  }[state];
+  $('[data-live-eyebrow]').textContent = t[0];
+  $('[data-live-title]').innerHTML = t[1];
+  $('[data-live-cta] span').textContent = t[2];
+  $('[data-live-note]').textContent = t[3];
+  const ann = $('[data-live-text]');
+  if (ann) ann.innerHTML = '<i class="live-dot" aria-hidden="true"></i>' + t[4];
+  const mob = $('.mobile-live');
+  if (mob) mob.lastChild.textContent = state === 'live' ? ' En vivo ahora' : state === 'ended' ? ' Ver sorteo' : ' Sorteo 20:00';
+ }
+ function tick() {
+  const left = liveAt - Date.now();
+  if (ended || left < -LIVE_WINDOW) return setState('ended');
+  if (left <= 0) return setState('live');
+  setState('countdown');
+  const s = Math.floor(left / 1000);
+  flip(units.h, pad(Math.floor(s / 3600)));
+  flip(units.m, pad(Math.floor(s % 3600 / 60)));
+  flip(units.s, pad(s % 60));
+ }
+ async function sync() {
+  try {
+   const res = await fetch(CONFIG + '?_=' + Date.now(), {cache: 'no-store'});
+   const c = await res.json();
+   const t = Date.parse(c.liveAt);
+   if (!Number.isNaN(t)) liveAt = t;
+   ended = !!c.ended;
+   tick();
+  } catch (e) { /* sin conexión: se usa la hora fija */ }
+ }
+ tick();
+ setInterval(tick, 1000);
+ sync();
+ setInterval(sync, 60000);
 })();

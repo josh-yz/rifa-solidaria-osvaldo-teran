@@ -407,3 +407,72 @@ footer { padding: 40px 0; background: var(--navy); color: #fff; }
 @media print {
   .announcement, .site-header, .mobile-bar, .toast, .bunting { display: none !important; }
 }
+
+/* ============ Sorteo en vivo (16 de diciembre) ============ */
+.announcement-live { display: block; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+.announcement-live b { color: var(--yellow); margin-right: 6px; letter-spacing: .04em; }
+.announcement-live .ann-cta { color: #fff; margin: 0 0 0 10px; text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 3px; white-space: nowrap; }
+.announcement-live:hover .ann-cta { color: var(--yellow); }
+.live-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 0 0 #ff3b30aa; margin-right: 8px; vertical-align: 1px; animation: live-ping 1.4s ease-out infinite; }
+.announcement-live .live-dot { background: #fff; box-shadow: 0 0 0 0 #ffffffaa; }
+@keyframes live-ping { 0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.live-ticket { background: radial-gradient(1200px 400px at 15% -20%, #2a56d6 0%, transparent 60%), var(--navy); padding: 34px 0; position: relative; overflow: hidden; }
+.live-ticket::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#ffffff22 1.2px, transparent 1.2px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); pointer-events: none; }
+.ticket { position: relative; display: grid; grid-template-columns: 1fr 300px; border-radius: 22px; background: linear-gradient(135deg, #fffdf6, #fff4c2); color: var(--navy); box-shadow: 0 24px 60px #00000040, inset 0 0 0 2px #ffffff; overflow: hidden;
+  /* muescas laterales tipo boleto */
+  -webkit-mask: radial-gradient(circle 18px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 18px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 18px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 18px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.ticket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff99 48%, transparent 60%); transform: translateX(-100%); animation: ticket-shine 5s ease-in-out infinite 1s; pointer-events: none; }
+@keyframes ticket-shine { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.ticket-main { padding: 30px 40px 30px 48px; }
+.ticket-eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.ticket-eyebrow .live-dot { color: #ff3b30; }
+.ticket h2 { margin: 0 0 18px; font-family: var(--display); font-weight: 700; font-size: clamp(30px, 3.6vw, 50px); line-height: 1.05; letter-spacing: -.015em; }
+.ticket h2 em { font-style: normal; color: var(--blue); }
+.flip-clock { display: flex; align-items: flex-start; gap: 10px; }
+.flip-clock > div { display: grid; justify-items: center; gap: 6px; }
+.flip-clock small { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.flip-clock > b { font-family: var(--display); font-size: 44px; line-height: 64px; color: var(--navy); opacity: .5; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+.flip { position: relative; display: block; min-width: 82px; padding: 0 10px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 50px; line-height: 70px; color: var(--yellow); background: linear-gradient(180deg, #1a3f93 0 50%, var(--navy) 50% 100%); border-radius: 12px; box-shadow: 0 8px 18px #102e7240, inset 0 -3px 0 #0000002a; font-variant-numeric: tabular-nums; perspective: 300px; }
+.flip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #0b1f4f; }
+.flip.is-flipping { animation: flip-in .45s cubic-bezier(.3,1.5,.5,1); }
+@keyframes flip-in { 0% { transform: rotateX(-80deg); filter: brightness(1.6); } 100% { transform: rotateX(0); } }
+.ticket-stub { position: relative; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 28px 28px 28px 32px; text-align: center; border-left: 3px dashed #102e7240; background: linear-gradient(180deg, #ffd42a, #ffc400); }
+.stub-label { font-size: 12px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+.stub-number { font-family: var(--display); font-size: 34px; line-height: 1; letter-spacing: .02em; }
+.ticket-stub small { font-size: 12px; color: #102e72cc; font-weight: 700; }
+.button-live { background: var(--red); color: #fff; box-shadow: 0 8px 20px #d52b1e55; white-space: nowrap; }
+.button-live:hover { background: #b81f14; transform: translateY(-2px); }
+.button-live svg { width: 18px; height: 18px; }
+.live-ticket[data-state="live"] .ticket-stub { background: linear-gradient(180deg, #ff5a4f, var(--red)); color: #fff; }
+.live-ticket[data-state="live"] .ticket-stub small, .live-ticket[data-state="live"] .stub-label { color: #fff; }
+.live-ticket[data-state="live"] .button-live { background: #fff; color: var(--red); animation: live-bounce 1.2s ease-in-out infinite; }
+@keyframes live-bounce { 50% { transform: scale(1.05); } }
+.live-ticket[data-state="live"] .flip-clock, .live-ticket[data-state="ended"] .flip-clock { display: none; }
+.live-ticket[data-state="ended"] .live-dot { animation: none; background: var(--muted); }
+.mobile-live { display: none !important; }
+
+@media (max-width: 900px) {
+  .ticket { grid-template-columns: 1fr; -webkit-mask: none; mask: none; }
+  .ticket-main { padding: 26px 24px 22px; text-align: center; }
+  .flip-clock { justify-content: center; }
+  .ticket-stub { border-left: 0; border-top: 3px dashed #102e7240; padding: 22px 20px 24px; }
+}
+@media (max-width: 600px) {
+  .live-ticket { padding: 18px 0 22px; }
+  .announcement-live { font-size: 13px; }
+  .announcement-live .ann-cta { display: block; margin: 2px 0 0; }
+  .flip { min-width: 64px; font-size: 38px; line-height: 56px; }
+  .flip-clock > b { font-size: 34px; line-height: 52px; }
+  .stub-number { display: none; }
+  .mobile-live { display: inline-flex !important; }
+  .mobile-bar > span { display: none; }
+  .mobile-bar .button-small { flex: 1; padding: 12px 10px; white-space: nowrap; }
+  .mobile-live .live-dot { margin-right: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot, .ticket::after, .flip.is-flipping, .flip-clock > b, .live-ticket[data-state="live"] .button-live { animation: none !important; }
+}
+@media print { .live-ticket { display: none !important; } }
