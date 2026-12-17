@@ -2,7 +2,7 @@
 async function shareRaffle() {
  const status = document.getElementById('share-status');
  const url = window.location.href.split('#')[0].split('?')[0];
- const text = '💛 ¡Gracias por apoyar la operación de Osvaldo Terán! El sorteo de la rifa solidaria ya se realizó y muy pronto se publicarán los resultados.';
+ const text = '🏆 ¡Ya están los ganadores de la rifa solidaria por Osvaldo Terán! Raspa los boletos y descubre quién ganó cada premio. ¡Gracias por ayudar!';
  try {
   if (navigator.share && /^https?:$/.test(location.protocol)) {
    await navigator.share({title: 'Rifa solidaria por Osvaldo Terán',text,url});
@@ -44,7 +44,7 @@ document.querySelectorAll('[data-download]').forEach(link => link.addEventListen
  const days = Math.round((launch - today) / 86400000);
  if (days > 1) el.textContent = `lanzamiento · faltan ${days} días`;
  else if (days === 1) el.textContent = 'lanzamiento · ¡es mañana!';
- else { el.textContent = 'gracias por ayudar · resultados muy pronto'; }
+ else { el.textContent = '¡ya tenemos ganadores!'; }
 })();
 
 // Aparición suave de las secciones
@@ -158,3 +158,99 @@ if ('IntersectionObserver' in window) {
  paint();
 })();
 
+
+// Ganadores: boletos para raspar
+(function scratchCards() {
+ const cards = [...document.querySelectorAll('.win-card')];
+ if (!cards.length) return;
+ const KEY = 'rifa-ganadores-revelados';
+ let seen = [];
+ try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} };
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const COLORS = ['#ffd42a', '#d52b1e', '#1239a0', '#ffffff', '#ffb3c1'];
+ const allBtn = document.getElementById('reveal-all');
+
+ function confetti(card) {
+  if (reduced) return;
+  const box = document.createElement('div');
+  box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 28; i++) {
+   const p = document.createElement('i');
+   const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+   p.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 40}px;--r:${Math.random() * 720 - 360}deg;background:${COLORS[i % COLORS.length]};animation-delay:${Math.random() * 80}ms`;
+   box.appendChild(p);
+  }
+  card.querySelector('.win-result').appendChild(box);
+  setTimeout(() => box.remove(), 1400);
+ }
+ function reveal(card, celebrate = true) {
+  if (card.classList.contains('is-revealed')) return;
+  card.classList.add('is-revealed');
+  const id = card.dataset.prize;
+  if (!seen.includes(id)) { seen.push(id); save(); }
+  if (celebrate) confetti(card);
+  if (cards.every(c => c.classList.contains('is-revealed'))) allBtn.hidden = true;
+ }
+
+ cards.forEach(card => {
+  const result = card.querySelector('.win-result');
+  if (seen.includes(card.dataset.prize)) { card.classList.add('is-revealed'); return; }
+  const canvas = document.createElement('canvas');
+  canvas.className = 'scratch';
+  canvas.setAttribute('role', 'button');
+  canvas.setAttribute('tabindex', '0');
+  canvas.setAttribute('aria-label', `Raspar para ver quién ganó el premio ${card.dataset.prize}`);
+  result.appendChild(canvas);
+  const ctx = canvas.getContext('2d', {willReadFrequently: true});
+  let w = 0, h = 0, dpr = 1, drawing = false, last = null, strokes = 0;
+
+  function paint() {
+   const r = result.getBoundingClientRect();
+   dpr = Math.min(window.devicePixelRatio || 1, 2);
+   w = r.width; h = r.height;
+   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+   ctx.globalCompositeOperation = 'source-over';
+   const g = ctx.createLinearGradient(0, 0, w, h);
+   g.addColorStop(0, '#c9a227'); g.addColorStop(.35, '#ffe680'); g.addColorStop(.5, '#fff6c2'); g.addColorStop(.65, '#ffd84d'); g.addColorStop(1, '#b8901c');
+   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+   ctx.fillStyle = '#ffffff40';
+   for (let x = -h; x < w; x += 14) { ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x + h, 0); ctx.lineTo(x + h + 4, 0); ctx.lineTo(x + 4, h); ctx.fill(); }
+   ctx.fillStyle = '#102e72';
+   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+   ctx.font = '700 22px Oswald, "Arial Narrow", sans-serif';
+   ctx.fillText('✦ RASPA AQUÍ ✦', w / 2, h / 2 - 8);
+   ctx.font = '700 12px "Nunito Sans", Arial, sans-serif';
+   ctx.fillText('y descubre quién ganó', w / 2, h / 2 + 16);
+  }
+  function cleared() {
+   const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+   let clear = 0, total = 0;
+   for (let i = 3; i < data.length; i += 4 * 24) { total++; if (data[i] < 40) clear++; }
+   return clear / total;
+  }
+  function pos(e) { const r = canvas.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+  function scratch(p) {
+   ctx.globalCompositeOperation = 'destination-out';
+   ctx.lineWidth = 38; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+   ctx.beginPath(); ctx.moveTo((last || p).x, (last || p).y); ctx.lineTo(p.x, p.y); ctx.stroke();
+   last = p;
+   if (++strokes % 6 === 0 && cleared() > .45) reveal(card);
+  }
+  canvas.addEventListener('pointerdown', e => { drawing = true; last = null; canvas.setPointerCapture(e.pointerId); card.classList.add('is-scratching'); scratch(pos(e)); });
+  canvas.addEventListener('pointermove', e => { if (drawing) scratch(pos(e)); });
+  const stop = () => { drawing = false; last = null; card.classList.remove('is-scratching'); if (!card.classList.contains('is-revealed') && cleared() > .3) reveal(card); };
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
+  canvas.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reveal(card); } });
+  paint();
+  if (document.fonts) document.fonts.ready.then(() => { if (!card.classList.contains('is-revealed') && strokes === 0) paint(); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!card.classList.contains('is-revealed') && strokes === 0) paint(); }, 200); });
+ });
+
+ if (cards.some(c => !c.classList.contains('is-revealed'))) {
+  allBtn.hidden = false;
+  allBtn.addEventListener('click', () => cards.forEach((c, i) => setTimeout(() => reveal(c), i * 180)));
+ }
+})();

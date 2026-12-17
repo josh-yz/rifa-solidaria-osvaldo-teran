@@ -491,3 +491,64 @@ footer { padding: 40px 0; background: var(--navy); color: #fff; }
 @media (max-width: 600px) { .announcement-thanks { font-size: 13px; } .stub-soon { font-size: 30px; } }
 @media (prefers-reduced-motion: reduce) { .heart-beat, .dots i { animation: none !important; } }
 
+/* ============ Ganadores: boletos para raspar ============ */
+.announcement-thanks { display: block; text-decoration: none; color: #fff; }
+.announcement-thanks .ann-cta { color: #fff; margin: 0 0 0 10px; text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 3px; white-space: nowrap; }
+.announcement-thanks:hover .ann-cta { color: var(--yellow); }
+.winners-section { position: relative; overflow: hidden; padding: 70px 0 80px; background: radial-gradient(900px 420px at 85% 0%, #2a56d6 0%, transparent 60%), radial-gradient(700px 380px at 0% 100%, #1239a0 0%, transparent 60%), var(--navy); color: #fff; }
+.winners-section::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#ffd42a33 1.4px, transparent 1.4px), radial-gradient(#ffffff1f 1.2px, transparent 1.2px); background-size: 46px 46px, 30px 30px; background-position: 0 0, 15px 20px; pointer-events: none; }
+.winners-head { position: relative; text-align: center; max-width: 760px; margin: 0 auto 42px; }
+.winners-eyebrow { margin: 0 0 8px; font-size: 13px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
+.winners-head h2 { color: #fff; }
+.winners-head h2 em { color: var(--yellow); }
+.winners-sub { margin: 14px 0 22px; font-size: 18px; color: #d3defc; }
+.winners-grid { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.win-card { position: relative; display: flex; flex-direction: column; border-radius: 22px; background: #fff; color: var(--navy); box-shadow: 0 18px 40px #00000040; transition: transform .3s cubic-bezier(.2,1.4,.4,1); }
+.win-card:first-child { grid-column: span 2; grid-row: span 2; }
+.win-card:hover { transform: translateY(-4px) rotate(-.4deg); }
+.win-prize { position: relative; overflow: hidden; flex: 1; min-height: 190px; padding: 18px 20px 0; border-radius: 22px 22px 0 0; background: var(--bg); }
+.win-number { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--navy); color: var(--yellow); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.win-prize h3 { margin: 10px 0 2px; font-family: var(--display); font-size: 24px; line-height: 1.05; }
+.win-prize p { margin: 0; font-size: 13px; font-weight: 700; opacity: .75; }
+.win-prize img { display: block; width: 72%; height: auto; max-height: 130px; object-fit: contain; margin: 10px auto -6px; filter: drop-shadow(0 12px 14px #102e7233); transition: transform .4s; }
+.win-card:first-child .win-prize h3 { font-size: 40px; }
+.win-card:first-child .win-prize img { max-height: 300px; width: 80%; margin-top: 24px; }
+.win-result { position: relative; min-height: 112px; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 16px 14px 18px; text-align: center; border-top: 3px dashed #102e7233; border-radius: 0 0 22px 22px; background: linear-gradient(180deg, #fffdf6, #fff4c2); }
+.win-result::before, .win-result::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); }
+.win-result::before { left: -11px; } .win-result::after { right: -11px; }
+.win-label { font-size: 11px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+.win-name { font-family: var(--display); font-size: 26px; line-height: 1.1; }
+.win-card:first-child .win-name { font-size: 38px; }
+.win-ticket { font-size: 13px; font-weight: 800; color: var(--muted); }
+.double-badge { margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.scratch { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0 0 22px 22px; cursor: grab; touch-action: none; z-index: 2; transition: opacity .5s, transform .5s; }
+.scratch:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.is-scratching .scratch { cursor: grabbing; }
+.win-card.is-revealed .scratch { opacity: 0; transform: scale(1.06); pointer-events: none; }
+.win-card.is-revealed .win-name { animation: name-pop .6s cubic-bezier(.2,1.6,.4,1); }
+.win-card.is-revealed .win-prize img { transform: translateY(-4px) rotate(-3deg) scale(1.05); }
+@keyframes name-pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.confetti { position: absolute; left: 50%; top: 50%; pointer-events: none; z-index: 3; }
+.confetti i { position: absolute; width: 8px; height: 12px; border-radius: 2px; animation: confetti-burst 1.2s cubic-bezier(.15,.7,.3,1) forwards; }
+@keyframes confetti-burst { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + 70px)) rotate(var(--r)); opacity: 0; } }
+.winners-note { position: relative; margin: 36px auto 0; max-width: 640px; text-align: center; font-size: 15px; color: #d3defc; }
+.hero-description a { color: inherit; font-weight: 800; }
+
+@media (max-width: 1100px) {
+  .winners-grid { grid-template-columns: repeat(2, 1fr); }
+  .win-card:first-child { grid-row: auto; }
+  .win-card:first-child .win-prize img { max-height: 200px; }
+}
+@media (max-width: 600px) {
+  .winners-section { padding: 48px 0 56px; }
+  .winners-sub { font-size: 16px; }
+  .winners-grid { grid-template-columns: 1fr; gap: 16px; }
+  .win-card:first-child { grid-column: auto; }
+  .win-card:first-child .win-prize h3 { font-size: 30px; }
+  .win-card:first-child .win-name { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-card, .win-card.is-revealed .win-name, .scratch { transition: none; animation: none !important; }
+}
+@media print { .scratch { display: none; } }
+
